@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@m3e/icons": "file:./icons-1.0.20.tgz",
-    "@m3e/web": "file:./web-2.10.2.tgz",
+    "@m3e/web": "2.15.1",
     "@tauri-apps/api": "^2.8.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

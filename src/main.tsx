@@ -4,6 +4,7 @@ import '@m3e/web/app-bar';
 import '@m3e/web/button';
 import '@m3e/web/button-group';
 import '@m3e/web/card';
+import '@m3e/web/carousel';
 import '@m3e/web/content-pane';
 import '@m3e/web/dialog';
 import '@m3e/web/expansion-panel';

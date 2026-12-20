@@ -10,6 +10,8 @@ declare module 'react' {
       'm3e-action-list': HTMLAttributes<HTMLElement> & { variant?: 'standard' | 'segmented' };
       'm3e-expandable-list-item': HTMLAttributes<HTMLElement> & { open?: boolean; disabled?: boolean };
       'm3e-list-action': HTMLAttributes<HTMLElement> & { key?: React.Key; disabled?: boolean; href?: string; target?: string };
+      'm3e-carousel': HTMLAttributes<HTMLElement> & { variant?: 'multi-browse' | 'uncontained' | 'hero' | 'hero-centered' | 'fullscreen'; 'selected-index'?: number };
+      'm3e-carousel-item': HTMLAttributes<HTMLElement> & { href?: string; disabled?: boolean; label?: string };
     }
   }
 }
@@ -545,26 +547,43 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
     </section>}
     {enabled && feed.news.length > 0 && <section className="feed-section">
       <m3e-heading level="3" variant="title" size="large" style={{padding:'24px 16px 0'}}>In the news</m3e-heading>
-      {feed.news.map((item,index)=><m3e-card key={index} variant="filled">
-        {item.links?.find(link=>link.thumbnail?.source)?.thumbnail?.source && <img slot="header" src={item.links.find(link=>link.thumbnail?.source)?.thumbnail?.source} alt="" loading="lazy" />}
-        <m3e-list slot="content" variant="segmented">
-          <m3e-list-item><WikiFeedStory html={item.story || item.links?.[0]?.title || 'News story'} onOpen={onOpen} /></m3e-list-item>
-          {item.links?.slice(0,3).map(link=><m3e-list-item-button key={link.title} onClick={()=>onOpen(link.title)}>{link.title}<m3e-icon slot="trailing" variant="rounded" name="chevron_right"/></m3e-list-item-button>)}
-        </m3e-list>
-      </m3e-card>)}
+      <m3e-carousel variant="multi-browse" aria-label="In the news" style={{ width:'100%', height:expanded ? '512px' : 'min(92vw, 440px)', '--m3e-carousel-item-width':'512px', '--m3e-carousel-item-gap':'8px', '--m3e-carousel-inline-gutter':'16px', '--m3e-carousel-item-scrim-opacity':'0.9' } as React.CSSProperties}>
+        {feed.news.map((item,index) => {
+          const links = item.links ?? [];
+          const image = links.find(link => link.thumbnail?.source)?.thumbnail?.source;
+          const firstTitle = links[0]?.title;
+          const story = item.story || firstTitle || 'News story';
+          return <m3e-carousel-item key={index} label={feedStoryText(story)} onClick={() => { if (firstTitle) onOpen(firstTitle); }} style={{ height:'100%' }}>
+            {image ? <img src={image} alt="" loading="lazy" /> : <div aria-hidden="true" style={{ width:'100%', height:'100%', background:'var(--md-sys-color-surface-container-high)' }} />}
+            <span slot="title">{feedStoryText(story)}</span>
+            <span slot="subtitle">{links.slice(0,3).map(link=>link.title).filter(Boolean).join(' · ')}</span>
+          </m3e-carousel-item>;
+        })}
+      </m3e-carousel>
     </section>}
     {enabled && feed.onthisday.length > 0 && <section className="feed-section">
       <m3e-heading level="3" variant="title" size="large" style={{padding:'24px 16px 0'}}>On this day</m3e-heading>
-      <m3e-list variant="segmented">
-        {feed.onthisday.map((item,index)=><m3e-list-item key={index}>
-          <span slot="overline">{item.year ?? ''}</span><span>{item.text || 'Historical event'}</span>
-          {item.pages?.slice(0,2).map(page=><m3e-button key={page.title} variant="text" onClick={()=>onOpen(page.title)}>{page.title}</m3e-button>)}
-        </m3e-list-item>)}
-      </m3e-list>
+      <m3e-carousel variant="multi-browse" aria-label="On this day" style={{ width:'100%', height:expanded ? '512px' : 'min(92vw, 440px)', '--m3e-carousel-item-width':'512px', '--m3e-carousel-item-gap':'8px', '--m3e-carousel-inline-gutter':'16px', '--m3e-carousel-item-scrim-opacity':'0.9' } as React.CSSProperties}>
+        {feed.onthisday.map((item,index) => {
+          const pages = item.pages ?? [];
+          const image = pages.find(page => page.thumbnail?.source)?.thumbnail?.source;
+          const firstTitle = pages[0]?.title;
+          const year = item.year === undefined ? '' : item.year > 1 ? String(item.year) : Math.abs(item.year) + ' BC';
+          return <m3e-carousel-item key={index} label={(year ? year + '. ' : '') + (item.text || 'Historical event')} onClick={() => { if (firstTitle) onOpen(firstTitle); }} style={{ height:'100%' }}>
+            {image ? <img src={image} alt="" loading="lazy" /> : <div aria-hidden="true" style={{ width:'100%', height:'100%', background:'var(--md-sys-color-surface-container-high)' }} />}
+            <span slot="title">{year}</span>
+            <span slot="subtitle">{item.text || 'Historical event'}{pages.length ? ' · ' + pages.slice(0,3).map(page=>page.title).join(' · ') : ''}</span>
+          </m3e-carousel-item>;
+        })}
+      </m3e-carousel>
     </section>}
     {!loading && enabled && !feed.featured && feed.trending.length===0 && !feed.image && feed.news.length===0 && feed.onthisday.length===0 && <m3e-card variant="filled"><m3e-list slot="content" variant="segmented"><m3e-list-item><m3e-icon slot="leading" variant="rounded" name="error" /><span>Today's articles are unavailable</span><span slot="supporting-text">Search Wikipedia or open a random article.</span><m3e-button slot="trailing" variant="filled" onClick={onRandom}>Random</m3e-button></m3e-list-item></m3e-list></m3e-card>}
   </div>;
 }
+function feedStoryText(html: string): string {
+  return new DOMParser().parseFromString(html, 'text/html').body.textContent?.replace(/\s+/g, ' ').trim() || '';
+}
+
 function WikiFeedStory({ html, onOpen }: { html: string; onOpen: (title: string) => void }) {
   const nodes = useMemo(() => {
     const document = new DOMParser().parseFromString(html, 'text/html');
