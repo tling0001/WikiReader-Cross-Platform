@@ -45,6 +45,22 @@ jobs:
       - name: Initialize the Tauri iOS project
         run: npm run tauri -- ios init --ci
 
+      - name: Generate and verify the official WikiReader iOS app icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run tauri -- icon src-tauri/icons/wikireader.svg --ios-color '#fff'
+          APP_ICON="src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
+          if [[ ! -s "$APP_ICON" ]]; then
+            echo "The WikiReader AppIcon was not generated at $APP_ICON." >&2
+            find src-tauri/gen/apple/Assets.xcassets -maxdepth 4 -type f -print >&2 || true
+            exit 1
+          fi
+          DIMENSIONS="$(sips -g pixelWidth -g pixelHeight "$APP_ICON")"
+          echo "$DIMENSIONS"
+          grep -q 'pixelWidth: 1024' <<<"$DIMENSIONS"
+          grep -q 'pixelHeight: 1024' <<<"$DIMENSIONS"
+
       - name: Build an unsigned physical-device archive
         run: npm run tauri -- ios build --target aarch64 --no-sign --archive-only --ci
 
