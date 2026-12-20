@@ -11,7 +11,7 @@ declare module 'react' {
       'm3e-expandable-list-item': HTMLAttributes<HTMLElement> & { open?: boolean; disabled?: boolean };
       'm3e-list-action': HTMLAttributes<HTMLElement> & { key?: React.Key; disabled?: boolean; href?: string; target?: string };
       'm3e-carousel': HTMLAttributes<HTMLElement> & { variant?: 'multi-browse' | 'uncontained' | 'hero' | 'hero-centered' | 'fullscreen'; 'selected-index'?: number };
-      'm3e-carousel-item': HTMLAttributes<HTMLElement> & { href?: string; disabled?: boolean; label?: string };
+      'm3e-carousel-item': HTMLAttributes<HTMLElement> & { key?: React.Key; href?: string; disabled?: boolean; label?: string };
     }
   }
 }
