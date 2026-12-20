@@ -264,7 +264,14 @@ export default function App() {
   useEffect(() => {
     const view = searchViewRef.current;
     if (!view) return;
-    const onToggle = () => setSearchOpen(view.open);
+    const onToggle = () => {
+      setSearchOpen(view.open);
+      if (!view.open) {
+        // The fullscreen search view can leave its input focused when it collapses.
+        // Explicitly release focus so mobile browsers dismiss the on-screen keyboard.
+        view.querySelector<HTMLInputElement>('input[aria-label="Search Wikipedia"]')?.blur();
+      }
+    };
     const onQuery = (event: Event) => {
       const term = (event as CustomEvent<{ term: string }>).detail?.term;
       if (typeof term === 'string') setQuery(current => current === term ? current : term);
