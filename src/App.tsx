@@ -563,10 +563,9 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
           return <m3e-carousel-item key={index} label={feedStoryText(story)} onClick={() => { if (firstTitle) onOpen(firstTitle); }} style={{ height:'100%' }}>
             {image ? <img src={image} alt="" loading="lazy" /> : <div aria-hidden="true" style={{ width:'100%', height:'100%', background:'var(--md-sys-color-surface-container-high)' }} />}
             <span slot="title">{feedStoryText(story)}</span>
-            <span slot="subtitle">{links.slice(0,3).map(link=>link.title).filter(Boolean).join(' · ')}</span>
-            {links.slice(0,3).filter(link=>link.title).length > 0 && <div>
-              {links.slice(0,3).filter(link=>link.title).map(link=><m3e-button key={link.pageid ?? link.title} variant="outlined" onClick={event=>{event.stopPropagation();onOpen(link.title);}}>{link.title}</m3e-button>)}
-            </div>}
+            <div slot="subtitle">
+              {links.slice(0,3).filter(link=>link.title).map(link=><m3e-button key={link.pageid ?? link.title} variant="outlined" size="small" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(link.title);}}>{link.title}</m3e-button>)}
+            </div>
           </m3e-carousel-item>;
         })}
       </m3e-carousel>
@@ -580,13 +579,14 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
           const firstTitle = pages[0]?.title;
           const year = item.year === undefined ? '' : item.year > 1 ? String(item.year) : Math.abs(item.year) + ' BC';
           return <m3e-carousel-item key={index} label={(year ? year + '. ' : '') + (item.text || 'Historical event')} onClick={() => { if (firstTitle) onOpen(firstTitle); }} style={{ height:'100%' }}>
-            <m3e-heading level="6" variant="title" size="medium">{year}</m3e-heading>
-            {image ? <img src={image} alt="" loading="lazy" /> : <div aria-hidden="true" style={{ width:'100%', height:'100%', background:'var(--md-sys-color-surface-container-high)' }} />}
+            {year && <m3e-heading level="6" variant="title" size="medium" color="primary">{year}</m3e-heading>}
+            <m3e-card variant="filled" style={{ width:'100%', containerType:'inline-size' }}>
+              {image ? <img slot="header" src={image} alt="" loading="lazy" className="feed-card-image" /> : <div slot="header" aria-hidden="true" />}
+            </m3e-card>
             <span slot="title">{item.text || 'Historical event'}</span>
-            <span slot="subtitle">{pages.slice(0,3).map(page=>page.title).join(' · ')}</span>
-            {pages.slice(0,3).filter(page=>page.title).length > 0 && <div>
-              {pages.slice(0,3).filter(page=>page.title).map(page=><m3e-button key={page.pageid ?? page.title} variant="outlined" onClick={event=>{event.stopPropagation();onOpen(page.title);}}>{page.title}</m3e-button>)}
-            </div>}
+            <div slot="subtitle">
+              {pages.slice(0,3).filter(page=>page.title).map(page=><m3e-button key={page.pageid ?? page.title} variant="outlined" size="small" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(page.title);}}>{page.title}</m3e-button>)}
+            </div>
           </m3e-carousel-item>;
         })}
       </m3e-carousel>

@@ -94,11 +94,11 @@ function renderNode(node: Node, key: string, options: RenderOptions): ReactNode 
       if (!cell || headingOnly || /^(image|caption|alt(?:\s.*)?)$/i.test(label)) {
         return { label, heading: headingOnly ? labelCell?.textContent?.trim() || '' : '', value: [] as ReactNode[], hasValue: false };
       }
-      // Keep the infobox as a compact facts summary; its media belongs in the article body, not inside this card.
+      // Preserve infobox media so image-bearing facts remain available, as in the Android infobox.
       const cleanCell = cell.cloneNode(true) as HTMLElement;
-      cleanCell.querySelectorAll('img, picture, video, figure, .thumb, .infobox-image, .mw-file-element, .image').forEach(media => media.remove());
       const hasText = Boolean(cleanCell.textContent?.trim()) || Boolean(cleanCell.querySelector('a, sup, span'));
-      if (!hasText) return { label, heading: '', value: [] as ReactNode[], hasValue: false };
+      const hasMedia = Boolean(cleanCell.querySelector('img, picture, video'));
+      if (!hasText && !hasMedia) return { label, heading: '', value: [] as ReactNode[], hasValue: false };
       const value = Array.from(cleanCell.childNodes).map((child, childIndex) => renderNode(child, key + '-info-' + index + '-' + childIndex, options));
       return { label, heading: '', value, hasValue: true };
     }).filter(row => row.heading || row.hasValue);
@@ -137,22 +137,23 @@ function renderNode(node: Node, key: string, options: RenderOptions): ReactNode 
 }
 
 function InfoboxCard({ title, rows }: { title: string; rows: { key: string; label: string; value: ReactNode }[] }) {
-  return <m3e-action-list variant="segmented" className="article-infobox">
-    <m3e-expandable-list-item>
-      <m3e-icon slot="leading" variant="rounded" name="info" />
-      <span>Infobox</span>
-      {title && <span slot="supporting-text" className="infobox-compact-title">{title}</span>}
-      <div slot="items">
-        <div className="infobox-facts">
-          {title && <m3e-heading level="3" variant="headline" size="medium" style={{fontFamily:'serif',padding:'8px 0'}}>{title}</m3e-heading>}
-          {rows.map(row => <div className="infobox-fact" key={row.key}>
-            <strong>{row.label}</strong>
-            <div>{row.value}</div>
-          </div>)}
-        </div>
-      </div>
-    </m3e-expandable-list-item>
-  </m3e-action-list>;
+  const [expanded, setExpanded] = useState(false);
+  return <m3e-card variant="filled" className="article-infobox" style={{ width:'100%', maxWidth:'512px', alignSelf:'center' }}>
+    <div slot="content">
+      <m3e-list-item-button onClick={() => setExpanded(value => !value)}>
+        <m3e-icon slot="leading" variant="rounded" name={expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} />
+        <span>Infobox</span>
+        {title && <span slot="supporting-text" className="infobox-compact-title">{title}</span>}
+      </m3e-list-item-button>
+      {expanded && <div className="infobox-facts">
+        {title && <m3e-heading level="3" variant="headline" size="medium" style={{fontFamily:'serif',padding:'8px 0'}}>{title}</m3e-heading>}
+        {rows.map(row => <div className="infobox-fact" key={row.key}>
+          <strong>{row.label}</strong>
+          <div>{row.value}</div>
+        </div>)}
+      </div>}
+    </div>
+  </m3e-card>;
 }
 
 function ArticleSection({ title, headingId, initiallyExpanded, children }: { title: string; headingId?: string; initiallyExpanded: boolean; children: ReactNode }) {
