@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { openUrl } from '@tauri-apps/plugin-opener';
 
 type ArticleRendererProps = {
   html: string;
@@ -215,9 +216,21 @@ export default function ArticleRenderer({ html, lang, dataSaver, expandedSection
       return <ArticleSection key={'section-' + index} title={title} headingId={headingId} initiallyExpanded={expandedSections}>{children}</ArticleSection>;
     })}
     <m3e-dialog open={Boolean(selectedImage)} dismissible close-label="Close image" onClick={event => { if (event.target === event.currentTarget) setSelectedImage(null); }}>
-      <span slot="header">{selectedImage?.caption || 'Image viewer'}</span>
-      {selectedImage && <m3e-card variant="filled"><img slot="header" src={selectedImage.src} alt={selectedImage.caption} /><m3e-list-item slot="content">{selectedImage.caption}</m3e-list-item></m3e-card>}
-      <m3e-list-item slot="actions"><m3e-button variant="filled" onClick={() => setSelectedImage(null)}>Close</m3e-button></m3e-list-item>
+      <span slot="header">Image</span>
+      {selectedImage && <m3e-card variant="filled"><img slot="header" src={selectedImage.src} alt={selectedImage.caption} /><m3e-list-item slot="content">{selectedImage.caption || 'Image'}</m3e-list-item></m3e-card>}
+      {selectedImage && <div slot="actions">
+        <m3e-button variant="tonal" onClick={async () => {
+          const shareData = { title: selectedImage.caption || 'Image', url: selectedImage.src };
+          if (typeof navigator.share === 'function') {
+            try { await navigator.share(shareData); return; } catch (error) {
+              if (error instanceof DOMException && error.name === 'AbortError') return;
+            }
+          }
+          try { await navigator.clipboard.writeText(selectedImage.src); } catch { /* Clipboard access may be unavailable. */ }
+        }}>Share</m3e-button>
+        <m3e-button variant="tonal" onClick={() => { void openUrl(selectedImage.src); }}>Open in browser</m3e-button>
+        <m3e-button variant="filled" onClick={() => setSelectedImage(null)}>Close</m3e-button>
+      </div>}
     </m3e-dialog>
   </div>;
 }
