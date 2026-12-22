@@ -205,7 +205,7 @@ export default function ArticleRenderer({ html, lang, dataSaver, expandedSection
   }, [html]);
   const options: RenderOptions = { lang, dataSaver, fontSize, fontStyle, imageBackground, renderMath, darkTheme, pageImageUri, firstImageSkipped: false, onLinkClick, onImageClick: (src, caption) => setSelectedImage({ src, caption }) };
   return <div className="article-content" style={{ fontFamily: fontStyle === 'serif' ? 'serif' : 'Roboto, Arial, sans-serif', fontSize: fontSize + 'px', lineHeight: 1.5, letterSpacing: '0.5px' }}>
-    {pageImageUri && !dataSaver && <m3e-card variant="filled" style={{width:'100%',maxWidth:'512px',alignSelf:'center'}}><img slot="header" src={pageImageUri} alt="Article lead image" loading="lazy" decoding="async" style={{display:'block',width:'100%',height:'auto',objectFit:'contain'}} /></m3e-card>}
+    {pageImageUri && !dataSaver && <m3e-card variant="filled" style={{width:'100%',maxWidth:'512px',alignSelf:'center'}}><img slot="header" src={pageImageUri} alt="Article lead image" loading="lazy" decoding="async" style={{display:'block',width:'100%',height:'auto',objectFit:'contain'}} onClick={event => { event.stopPropagation(); setSelectedImage({ src: pageImageUri.replace(/\/\d+px-/, '/1200px-'), caption: 'Article lead image' }); }} /></m3e-card>}
     {sections.lead && <section className="article-lead">{renderNode(sections.lead, 'article-lead', options)}</section>}
     {sections.groups.map((section, index) => {
       const children = section.nodes.map((node, childIndex) => renderNode(node, index + '-' + childIndex, options));
