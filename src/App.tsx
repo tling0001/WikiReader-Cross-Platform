@@ -564,7 +564,7 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
             {image ? <img src={image} alt="" loading="lazy" /> : <div aria-hidden="true" style={{ width:'100%', height:'100%', background:'var(--md-sys-color-surface-container-high)' }} />}
             <span slot="title">{feedStoryText(story)}</span>
             <div slot="subtitle">
-              {links.slice(0,3).filter(link=>link.title).map(link=><m3e-button key={link.pageid ?? link.title} variant="outlined" size="small" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(link.title);}}>{link.title}</m3e-button>)}
+              {links.slice(0,3).filter(link=>link.title).map(link=><m3e-button key={link.pageid ?? link.title} variant="outlined" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(link.title);}}>{link.title}</m3e-button>)}
             </div>
           </m3e-carousel-item>;
         })}
@@ -585,7 +585,7 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
             </m3e-card>
             <span slot="title">{item.text || 'Historical event'}</span>
             <div slot="subtitle">
-              {pages.slice(0,3).filter(page=>page.title).map(page=><m3e-button key={page.pageid ?? page.title} variant="outlined" size="small" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(page.title);}}>{page.title}</m3e-button>)}
+              {pages.slice(0,3).filter(page=>page.title).map(page=><m3e-button key={page.pageid ?? page.title} variant="outlined" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(page.title);}}>{page.title}</m3e-button>)}
             </div>
           </m3e-carousel-item>;
         })}
