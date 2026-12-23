@@ -579,10 +579,14 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
           const firstTitle = pages[0]?.title;
           const year = item.year === undefined ? '' : item.year > 1 ? String(item.year) : Math.abs(item.year) + ' BC';
           return <m3e-carousel-item key={index} label={(year ? year + '. ' : '') + (item.text || 'Historical event')} onClick={() => { if (firstTitle) onOpen(firstTitle); }} style={{ height:'100%' }}>
-            {year && <m3e-heading level="6" variant="title" size="medium" color="primary">{year}</m3e-heading>}
-            <m3e-card variant="filled" style={{ width:'100%', containerType:'inline-size' }}>
-              {image ? <img slot="header" src={image} alt="" loading="lazy" className="feed-card-image" /> : <div slot="header" aria-hidden="true" />}
-            </m3e-card>
+            <div style={{display:'flex',flexDirection:'column',width:'100%',height:'100%',minHeight:0}}>
+              {year && <m3e-heading level="6" variant="title" size="medium" color="primary" style={{paddingBottom:'16px'}}>{year}</m3e-heading>}
+              <m3e-card variant="filled" style={{width:'100%',height:'100%',flex:'1 1 0',minHeight:0,containerType:'inline-size'}}>
+                {image
+                  ? <img slot="header" src={image} alt="" loading="lazy" className="feed-card-image" style={{width:'100%',height:'100%',objectFit:'cover'}} />
+                  : <div slot="header" aria-hidden="true" />}
+              </m3e-card>
+            </div>
             <span slot="title">{item.text || 'Historical event'}</span>
             <div slot="subtitle">
               {pages.slice(0,3).filter(page=>page.title).map(page=><m3e-button key={page.pageid ?? page.title} variant="outlined" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(page.title);}}>{page.title}</m3e-button>)}

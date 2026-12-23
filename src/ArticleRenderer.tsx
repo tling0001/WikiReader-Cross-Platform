@@ -138,22 +138,29 @@ function renderNode(node: Node, key: string, options: RenderOptions): ReactNode 
 
 function InfoboxCard({ title, rows }: { title: string; rows: { key: string; label: string; value: ReactNode }[] }) {
   const [expanded, setExpanded] = useState(false);
-  return <m3e-card variant="filled" className="article-infobox" style={{ width:'100%', maxWidth:'512px', alignSelf:'center' }}>
-    <div slot="content">
-      <m3e-list-item-button onClick={() => setExpanded(value => !value)}>
-        <m3e-icon slot="leading" variant="rounded" name={expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} />
-        <span>Infobox</span>
-        {title && <span slot="supporting-text" className="infobox-compact-title">{title}</span>}
-      </m3e-list-item-button>
-      {expanded && <div className="infobox-facts">
-        {title && <m3e-heading level="3" variant="headline" size="medium" style={{fontFamily:'serif',padding:'8px 0'}}>{title}</m3e-heading>}
-        {rows.map(row => <div className="infobox-fact" key={row.key}>
-          <strong>{row.label}</strong>
-          <div>{row.value}</div>
-        </div>)}
-      </div>}
+  return <m3e-expansion-panel
+    className="article-infobox"
+    open={expanded}
+    toggle-position="before"
+    toggle-direction="vertical"
+    onToggle={event => setExpanded((event.currentTarget as HTMLElement & { open: boolean }).open)}
+    style={{'--m3e-expansion-panel-container-color':'var(--md-sys-color-surface-container-low)'} as React.CSSProperties}
+  >
+    <m3e-list-item slot="header">
+      <span>Infobox</span>
+      {!expanded && title && <span slot="supporting-text" className="infobox-compact-title">{title}</span>}
+    </m3e-list-item>
+    <div className="infobox-facts">
+      {title && <m3e-heading level="3" variant="headline" size="medium" style={{fontFamily:'serif',padding:'8px 0'}}>{title}</m3e-heading>}
+      {rows.map(row => <div className="infobox-fact" key={row.key}>
+        <strong>{row.label}</strong>
+        <div>{row.value}</div>
+      </div>)}
     </div>
-  </m3e-card>;
+    <m3e-icon-button slot="actions" variant="tonal" aria-label="Collapse infobox" onClick={() => setExpanded(false)}>
+      <m3e-icon variant="rounded" name="keyboard_arrow_up" />
+    </m3e-icon-button>
+  </m3e-expansion-panel>;
 }
 
 function ArticleSection({ title, headingId, initiallyExpanded, children }: { title: string; headingId?: string; initiallyExpanded: boolean; children: ReactNode }) {
