@@ -607,24 +607,28 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
     </section>}
     {enabled && feed.onthisday.length > 0 && <section id="feed-section-on-this-day" className="feed-section">
       <m3e-heading level="3" variant="title" size="large" style={{padding:'24px 16px 0'}}>On this day</m3e-heading>
-      <m3e-slide-group threshold={48} next-page-label="Next historical events" previous-page-label="Previous historical events" style={{width:'100%',height:expanded ? '560px' : 'min(104vw, 488px)'}}>
+      <m3e-carousel variant="multi-browse" aria-label="On this day" style={{ width:'100%', height:expanded ? '560px' : 'min(104vw, 488px)', '--m3e-carousel-item-width':'512px', '--m3e-carousel-item-gap':'8px', '--m3e-carousel-inline-gutter':'16px', '--m3e-carousel-item-scrim-opacity':'0.9' } as React.CSSProperties}>
         {feed.onthisday.map((item,index) => {
           const pages = item.pages ?? [];
           const image = pages.find(page => page.thumbnail?.source)?.thumbnail?.source;
           const firstTitle = pages[0]?.title;
           const year = item.year === undefined ? '' : item.year > 1 ? String(item.year) : Math.abs(item.year) + ' BC';
-          return <div key={index} style={{display:'flex',flexDirection:'column',flex:'0 0 512px',width:'512px',height:'100%',minHeight:0,padding:'0 4px',boxSizing:'border-box'}}>
-            {year && <m3e-heading level="6" variant="title" size="medium" color="primary" style={{padding:'0 0 16px 4px'}}>{year}</m3e-heading>}
-            <m3e-carousel-item label={feedStoryText(item.text || 'Historical event')} onClick={() => { if (firstTitle) onOpen(firstTitle); }} style={{width:'100%',height:'100%',flex:'1 1 0',minHeight:0}}>
-              {image ? <img src={image} alt="" loading="lazy" className="feed-card-image" style={{width:'100%',height:'100%',objectFit:'cover'}} /> : <div aria-hidden="true" style={{width:'100%',height:'100%',background:'var(--md-sys-color-surface-container-high)'}} />}
-              <span slot="title">{item.text || 'Historical event'}</span>
-              <div slot="subtitle">
-                {pages.slice(0,3).filter(page=>page.title).map(page=><m3e-button key={page.pageid ?? page.title} variant="outlined" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(page.title);}}>{page.title}</m3e-button>)}
-              </div>
-            </m3e-carousel-item>
-          </div>;
+          return <m3e-carousel-item key={index} label={feedStoryText(item.text || 'Historical event')} onClick={() => { if (firstTitle) onOpen(firstTitle); }} style={{height:'100%'}}>
+            <div style={{display:'flex',flexDirection:'column',width:'100%',height:'100%',minHeight:0}}>
+              {year && <m3e-heading level="6" variant="title" size="medium" color="primary" style={{padding:'0 0 16px 4px',flex:'0 0 auto'}}>{year}</m3e-heading>}
+              <m3e-card variant="filled" style={{width:'100%',height:'100%',flex:'1 1 0',minHeight:0,overflow:'hidden','--m3e-card-container-color':'var(--md-sys-color-surface-container)' } as React.CSSProperties}>
+                {image
+                  ? <img slot="header" src={image} alt="" loading="lazy" className="feed-card-image" style={{width:'100%',height:'100%',objectFit:'cover'}} />
+                  : <div slot="header" aria-hidden="true" style={{width:'100%',height:'100%',background:'var(--md-sys-color-surface-container-high)'}} />}
+              </m3e-card>
+            </div>
+            <span slot="title">{item.text || 'Historical event'}</span>
+            <div slot="subtitle">
+              {pages.slice(0,3).filter(page=>page.title).map(page=><m3e-button key={page.pageid ?? page.title} variant="outlined" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(page.title);}}>{page.title}</m3e-button>)}
+            </div>
+          </m3e-carousel-item>;
         })}
-      </m3e-slide-group>
+      </m3e-carousel>
     </section>}
     {!loading && enabled && !feed.featured && feed.trending.length===0 && !feed.image && feed.news.length===0 && feed.onthisday.length===0 && <m3e-card variant="filled"><m3e-list slot="content" variant="segmented"><m3e-list-item><m3e-icon slot="leading" variant="rounded" name="error" /><span>Today's articles are unavailable</span><span slot="supporting-text">Search Wikipedia or open a random article.</span><m3e-button slot="trailing" variant="filled" onClick={onRandom}>Random</m3e-button></m3e-list-item></m3e-list></m3e-card>}
   </div>;

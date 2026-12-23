@@ -146,7 +146,7 @@ function InfoboxCard({ title, rows }: { title: string; rows: { key: string; labe
     onToggle={event => setExpanded((event.currentTarget as HTMLElement & { open: boolean }).open)}
     style={{'--m3e-expansion-panel-container-color':'var(--md-sys-color-surface-container)','--m3e-expansion-panel-shape':'28px','--m3e-expansion-panel-open-shape':'28px'} as React.CSSProperties}
   >
-    <m3e-list-item slot="header">
+    <m3e-list-item slot="header" style={{paddingBlock:'8px',minHeight:'72px'}}>
       <span>Infobox</span>
       {!expanded && title && <span slot="supporting-text" className="infobox-compact-title">{title}</span>}
     </m3e-list-item>
