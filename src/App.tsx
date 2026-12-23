@@ -102,10 +102,38 @@ export default function App() {
   const [expandedLayout, setExpandedLayout] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 840px)').matches);
   const [showNavigation, setShowNavigation] = useState(false);
   const [railExpanded, setRailExpanded] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 840px)').matches);
+  const [selectedRailSection, setSelectedRailSection] = useState('');
   const [showClearSavedDialog, setShowClearSavedDialog] = useState(false);
   const [showGlobalLanguagePicker, setShowGlobalLanguagePicker] = useState(false);
   const [globalLanguageFilter, setGlobalLanguageFilter] = useState('');
   const lang = prefs.lang;
+  const articleRailSections = useMemo(() => {
+    if (!articleHtml) return [] as { id: string; title: string }[];
+    const document = new DOMParser().parseFromString(articleHtml, 'text/html');
+    document.querySelectorAll('h2,h3').forEach((heading, index) => { if (!heading.id) heading.id = 'heading-' + index; });
+    const hidden = new Set(['external links', 'footnotes', 'bibliography', 'notes', 'reference notes']);
+    return Array.from(document.querySelectorAll<HTMLElement>('.mw-parser-output h2, body h2')).map(heading => ({
+      id: heading.id,
+      title: (heading.textContent || '').replace('[edit]', '').replace(/\s+/g, ' ').trim()
+    })).filter(item => item.id && item.title && !hidden.has(item.title.toLowerCase()));
+  }, [articleHtml]);
+  const feedRailSections = [
+    { id: 'feed-section-featured', title: 'Featured article', visible: Boolean(feed.featured) },
+    { id: 'feed-section-trending', title: 'Trending articles', visible: feed.trending.length > 0 },
+    { id: 'feed-section-picture', title: 'Picture of the day', visible: Boolean(feed.image?.thumbnail?.source || feed.image?.image?.source) },
+    { id: 'feed-section-news', title: 'In the news', visible: feed.news.length > 0 },
+    { id: 'feed-section-on-this-day', title: 'On this day', visible: feed.onthisday.length > 0 }
+  ].filter(item => item.visible);
+  const scrollToRailSection = (id: string) => {
+    setSelectedRailSection(id);
+    const pane = document.querySelector<HTMLElement>('m3e-content-pane.app-content');
+    const scroller = pane?.shadowRoot?.querySelector<HTMLElement>('.scroll-container') || pane;
+    const target = document.getElementById(id);
+    if (scroller && target) {
+      const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTo({ top: Math.max(0, top - 16), behavior: 'smooth' });
+    }
+  };
   const update = <K extends keyof Preferences,>(key: K, value: Preferences[K]) => setPrefs(previous => ({ ...previous, [key]: value }));
 
   useEffect(() => {
@@ -393,6 +421,13 @@ export default function App() {
     {prefs.browsingHistory && <m3e-nav-item selected={section === 'history'} onClick={() => goToSection('history')}><m3e-icon slot="icon" variant="rounded" name="history" filled={section === 'history'} />History</m3e-nav-item>}
     <m3e-nav-item selected={section === 'settings'} onClick={() => goToSection('settings')}><m3e-icon slot="icon" variant="rounded" name="settings" filled={section === 'settings'} />Settings</m3e-nav-item>
     <m3e-nav-item selected={section === 'about'} onClick={() => goToSection('about')}><m3e-icon slot="icon" variant="rounded" name="info" filled={section === 'about'} />About</m3e-nav-item>
+    {(!wide || railExpanded) && section === 'home' && (article ? articleRailSections.length > 0 : feedRailSections.length > 0) && <>
+      <m3e-divider />
+      <m3e-heading level="6" variant="title" size="small" style={{ padding: '8px 16px 4px' }}>Sections</m3e-heading>
+      {article
+        ? articleRailSections.map(item => <m3e-nav-item key={item.id} selected={selectedRailSection === item.id} onClick={() => scrollToRailSection(item.id)}><m3e-icon slot="icon" variant="rounded" name="chevron_right" />{item.title}</m3e-nav-item>)
+        : feedRailSections.map(item => <m3e-nav-item key={item.id} selected={selectedRailSection === item.id} onClick={() => scrollToRailSection(item.id)}><m3e-icon slot="icon" variant="rounded" name="chevron_right" />{item.title}</m3e-nav-item>)}
+    </>}
   </>;
   const searchActive = query.trim().length > 1;
   const blackThemeActive = prefs.blackTheme && (prefs.theme === 'dark' || (prefs.theme === 'auto' && systemDark));
@@ -508,7 +543,7 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
   return <div className="home-feed">
     {!enabled && <m3e-card variant="filled"><m3e-list slot="content" variant="segmented"><m3e-list-item>Article feed is disabled in Settings.</m3e-list-item></m3e-list></m3e-card>}
     {loading && enabled && <m3e-list variant="segmented"><m3e-list-item><m3e-circular-progress-indicator indeterminate />Loading today's articles…</m3e-list-item></m3e-list>}
-    {enabled && feed.featured && <section className="feed-section">
+    {enabled && feed.featured && <section id="feed-section-featured" className="feed-section">
       <m3e-heading level="2" variant="headline" size="medium" style={{padding:'16px 16px 0'}}>Featured article</m3e-heading>
       <m3e-heading level="6" variant="label" size="medium" style={{padding:'0 16px'}}>{today}</m3e-heading>
       <m3e-card variant="filled" actionable orientation={expanded ? 'horizontal' : 'vertical'} onClick={() => onOpen(feed.featured?.title.replaceAll('_', ' ') || '')} style={{ '--m3e-card-container-color': 'var(--md-sys-color-surface-container)', width:'calc(100% - 32px)', margin:'8px 16px', containerType:'inline-size' } as React.CSSProperties}>
@@ -520,7 +555,7 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
         </div>
       </m3e-card>
     </section>}
-    {enabled && feed.trending.length > 0 && <section className="feed-section">
+    {enabled && feed.trending.length > 0 && <section id="feed-section-trending" className="feed-section">
       <m3e-heading level="3" variant="title" size="large" style={{padding:'24px 16px 0'}}>Trending articles</m3e-heading>
       <m3e-heading level="6" variant="label" size="medium" style={{padding:'0 16px'}}>Top articles of the day</m3e-heading>
       <m3e-list variant="segmented" style={{margin:'0 16px'}}>
@@ -542,7 +577,7 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
         <m3e-icon-button title="Next trending page" aria-label="Next trending page" disabled={trendingPage===pages-1} onClick={()=>setTrendingPage(v=>Math.min(pages-1,v+1))}><m3e-icon variant="rounded" name="keyboard_arrow_right" /></m3e-icon-button>
       </div>}
     </section>}
-    {enabled && (feed.image?.thumbnail?.source || feed.image?.image?.source) && <section className="feed-section">
+    {enabled && (feed.image?.thumbnail?.source || feed.image?.image?.source) && <section id="feed-section-picture" className="feed-section">
       <m3e-heading level="3" variant="title" size="large" style={{padding:'24px 16px 0'}}>Picture of the day</m3e-heading>
       <m3e-card variant="filled" orientation={expanded ? 'horizontal' : 'vertical'} style={{ '--m3e-card-container-color': 'var(--md-sys-color-surface-container)', width:'calc(100% - 32px)', margin:'8px 16px', containerType:'inline-size' } as React.CSSProperties}>
         <img slot="header" src={(feed.image.thumbnail || feed.image.image)?.source} alt={feed.image.description?.text || feed.image.title || 'Picture of the day'} width={(feed.image.thumbnail || feed.image.image)?.width} height={(feed.image.thumbnail || feed.image.image)?.height} loading="lazy" className="feed-card-image" />
@@ -552,7 +587,7 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
         </div>
       </m3e-card>
     </section>}
-    {enabled && feed.news.length > 0 && <section className="feed-section">
+    {enabled && feed.news.length > 0 && <section id="feed-section-news" className="feed-section">
       <m3e-heading level="3" variant="title" size="large" style={{padding:'24px 16px 0'}}>In the news</m3e-heading>
       <m3e-carousel variant="multi-browse" aria-label="In the news" style={{ width:'100%', height:expanded ? '512px' : 'min(92vw, 440px)', '--m3e-carousel-item-width':'512px', '--m3e-carousel-item-gap':'8px', '--m3e-carousel-inline-gutter':'16px', '--m3e-carousel-item-scrim-opacity':'0.9' } as React.CSSProperties}>
         {feed.news.map((item,index) => {
@@ -570,30 +605,26 @@ function HomeScreen({ feed, loading, onOpen, onRandom, enabled, wide, expanded }
         })}
       </m3e-carousel>
     </section>}
-    {enabled && feed.onthisday.length > 0 && <section className="feed-section">
+    {enabled && feed.onthisday.length > 0 && <section id="feed-section-on-this-day" className="feed-section">
       <m3e-heading level="3" variant="title" size="large" style={{padding:'24px 16px 0'}}>On this day</m3e-heading>
-      <m3e-carousel variant="multi-browse" aria-label="On this day" style={{ width:'100%', height:expanded ? '512px' : 'min(92vw, 440px)', '--m3e-carousel-item-width':'512px', '--m3e-carousel-item-gap':'8px', '--m3e-carousel-inline-gutter':'16px', '--m3e-carousel-item-scrim-opacity':'0.9' } as React.CSSProperties}>
+      <m3e-slide-group threshold={48} next-page-label="Next historical events" previous-page-label="Previous historical events" style={{width:'100%',height:expanded ? '560px' : 'min(104vw, 488px)'}}>
         {feed.onthisday.map((item,index) => {
           const pages = item.pages ?? [];
           const image = pages.find(page => page.thumbnail?.source)?.thumbnail?.source;
           const firstTitle = pages[0]?.title;
           const year = item.year === undefined ? '' : item.year > 1 ? String(item.year) : Math.abs(item.year) + ' BC';
-          return <m3e-carousel-item key={index} label={(year ? year + '. ' : '') + (item.text || 'Historical event')} onClick={() => { if (firstTitle) onOpen(firstTitle); }} style={{ height:'100%' }}>
-            <div style={{display:'flex',flexDirection:'column',width:'100%',height:'100%',minHeight:0}}>
-              {year && <m3e-heading level="6" variant="title" size="medium" color="primary" style={{paddingBottom:'16px'}}>{year}</m3e-heading>}
-              <m3e-card variant="filled" style={{width:'100%',height:'100%',flex:'1 1 0',minHeight:0,containerType:'inline-size'}}>
-                {image
-                  ? <img slot="header" src={image} alt="" loading="lazy" className="feed-card-image" style={{width:'100%',height:'100%',objectFit:'cover'}} />
-                  : <div slot="header" aria-hidden="true" />}
-              </m3e-card>
-            </div>
-            <span slot="title">{item.text || 'Historical event'}</span>
-            <div slot="subtitle">
-              {pages.slice(0,3).filter(page=>page.title).map(page=><m3e-button key={page.pageid ?? page.title} variant="outlined" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(page.title);}}>{page.title}</m3e-button>)}
-            </div>
-          </m3e-carousel-item>;
+          return <div key={index} style={{display:'flex',flexDirection:'column',flex:'0 0 512px',width:'512px',height:'100%',minHeight:0,padding:'0 4px',boxSizing:'border-box'}}>
+            {year && <m3e-heading level="6" variant="title" size="medium" color="primary" style={{padding:'0 0 16px 4px'}}>{year}</m3e-heading>}
+            <m3e-carousel-item label={feedStoryText(item.text || 'Historical event')} onClick={() => { if (firstTitle) onOpen(firstTitle); }} style={{width:'100%',height:'100%',flex:'1 1 0',minHeight:0}}>
+              {image ? <img src={image} alt="" loading="lazy" className="feed-card-image" style={{width:'100%',height:'100%',objectFit:'cover'}} /> : <div aria-hidden="true" style={{width:'100%',height:'100%',background:'var(--md-sys-color-surface-container-high)'}} />}
+              <span slot="title">{item.text || 'Historical event'}</span>
+              <div slot="subtitle">
+                {pages.slice(0,3).filter(page=>page.title).map(page=><m3e-button key={page.pageid ?? page.title} variant="outlined" shape="rounded" style={{'--m3e-outlined-button-label-text-color':'#ffffff','--m3e-outlined-button-outline-color':'#d3d3d3'} as React.CSSProperties} onClick={event=>{event.stopPropagation();onOpen(page.title);}}>{page.title}</m3e-button>)}
+              </div>
+            </m3e-carousel-item>
+          </div>;
         })}
-      </m3e-carousel>
+      </m3e-slide-group>
     </section>}
     {!loading && enabled && !feed.featured && feed.trending.length===0 && !feed.image && feed.news.length===0 && feed.onthisday.length===0 && <m3e-card variant="filled"><m3e-list slot="content" variant="segmented"><m3e-list-item><m3e-icon slot="leading" variant="rounded" name="error" /><span>Today's articles are unavailable</span><span slot="supporting-text">Search Wikipedia or open a random article.</span><m3e-button slot="trailing" variant="filled" onClick={onRandom}>Random</m3e-button></m3e-list-item></m3e-list></m3e-card>}
   </div>;

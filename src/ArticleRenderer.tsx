@@ -58,7 +58,7 @@ function renderNode(node: Node, key: string, options: RenderOptions): ReactNode 
   if (tag === 'a') {
     const href = element.getAttribute('href') || '';
     const title = cleanTitle(href, options.lang);
-    return <a key={key} href={href} title={element.title || undefined} onClick={event => { if (title) { event.preventDefault(); options.onLinkClick(title); } }}>{children}</a>;
+    return <a key={key} href={href} title={element.title || undefined} className="article-link" style={{ color: 'var(--md-sys-color-primary)', textDecoration: 'none' }} onClick={event => { if (title) { event.preventDefault(); options.onLinkClick(title); } }}>{children}</a>;
   }
   if (tag === 'img') {
     if (options.dataSaver) return null;
@@ -144,7 +144,7 @@ function InfoboxCard({ title, rows }: { title: string; rows: { key: string; labe
     toggle-position="before"
     toggle-direction="vertical"
     onToggle={event => setExpanded((event.currentTarget as HTMLElement & { open: boolean }).open)}
-    style={{'--m3e-expansion-panel-container-color':'var(--md-sys-color-surface-container-low)'} as React.CSSProperties}
+    style={{'--m3e-expansion-panel-container-color':'var(--md-sys-color-surface-container)','--m3e-expansion-panel-shape':'28px','--m3e-expansion-panel-open-shape':'28px'} as React.CSSProperties}
   >
     <m3e-list-item slot="header">
       <span>Infobox</span>
@@ -191,7 +191,7 @@ export default function ArticleRenderer({ html, lang, dataSaver, expandedSection
       const sectionHeading = element.tagName === 'H2' ? element : element.querySelector<HTMLElement>(':scope > h2');
       if (sectionHeading) {
         const headingText = (sectionHeading.textContent || '').replace('[edit]', '').trim().toLowerCase();
-        omitSection = hiddenSectionTitles.has(headingText);
+        omitSection = hiddenSectionTitles.has(headingText.replace(/\\s+/g, ' '));
       }
       if (!omitSection) nodes.push(element);
     }
